@@ -4,7 +4,7 @@
 
 <a href="https://opencode.ai/"><img width="1062" height="597" alt="OpenCode cheat sheet" src="assets/image.png" /></a>
 
-> A working reference for OpenCode v2. Every command below was checked against `opencode 2.1.4` and the [v2 docs](https://opencode.ai/v2/docs/).
+> A working reference for OpenCode v2. CLI reference checked against `opencode 2.6.7` and the [v2 docs](https://opencode.ai/v2/docs/).
 
 </div>
 
@@ -254,7 +254,7 @@ opencode session import session.json   # import from a file or URL
 # Continue and fork
 opencode -c                           # continue the last session
 opencode -s <sessionID>               # resume a specific session
-opencode -c --fork                    # fork, keeping the original intact
+opencode mini -c --fork               # fork, keeping the original intact
 ```
 
 </details>
@@ -264,15 +264,15 @@ opencode -c --fork                    # fork, keeping the original intact
 
 ```bash
 # Model selection (provider/model, optionally provider/model#variant)
-opencode -m anthropic/claude-sonnet-5-5 "your prompt"
-opencode run -m opencode/gpt-6.1-sol "explain this"
+opencode mini -m anthropic/claude-sonnet-5-5 --prompt "your prompt"
+opencode run -m anthropic/claude-sonnet-5-5 "explain this"
 
 # Continue, resume, fork
 opencode -c
-opencode -s <sessionID> --fork
+opencode mini -s <sessionID> --fork
 
 # Agent and prompt
-opencode --agent plan "draft a migration plan"
+opencode run --agent plan "draft a migration plan"
 opencode --prompt "summarize this repo"
 
 # Auto-approve anything not explicitly denied
@@ -462,7 +462,6 @@ See [Permissions](https://opencode.ai/v2/docs/permissions/) for details.
 
 See [Agent Skills](https://opencode.ai/v2/docs/skills/) for details.
 
-</details>
 
 ## Level 4: Advanced Features
 
@@ -559,7 +558,6 @@ Manage agents from the CLI:
 
 ```bash
 opencode debug agents                          # list all agents
-opencode debug agent build                     # show one agent's resolved config
 ```
 
 There is no `opencode agent create` in v2. Write the file.
@@ -608,7 +606,11 @@ opencode run --format json "list the exported functions in main.go"
 opencode run --title "Spike: auth refactor" "plan the work"
 opencode run --thinking "debug this stack trace"
 
-# Continue, fork, or share from a run
+# Isolate changes or keep a scripted run out of the session list
+opencode run --worktree=review "review this branch"
+opencode run --archived "summarize recent changes"
+
+# Continue or fork a session
 opencode run -c "add tests for utils.ts"
 opencode run -s <sessionID> --fork "try a different approach"
 
@@ -759,7 +761,7 @@ Set where new worktrees land:
 <summary><strong>Debugging and Troubleshooting</strong></summary>
 
 ```bash
-opencode debug config               # resolved configuration
+opencode debug config               # list configuration sources
 opencode debug agents               # every agent
 opencode debug paths                # data, config, cache, state
 opencode debug paths db             # just the database path
@@ -776,7 +778,7 @@ opencode --completions zsh
 
 ```bash
 opencode upgrade                   # latest version
-opencode upgrade v2.1.4            # a specific version
+opencode upgrade v2.6.7            # a specific version
 opencode upgrade --method brew     # force an install method
 
 opencode uninstall --dry-run        # preview
@@ -804,6 +806,7 @@ Uninstalling keeps session data, configuration, and state.
 | `opencode plugin` | Manage plugins (`list`, `add`, `check`, `update`, `remove`) |
 | `opencode stats` | Usage and cost statistics |
 | `opencode api` | Call the running server |
+| `opencode machine` | Manage remote machines (`list`, `add`, `update`, `remove`) |
 | `opencode pair` | Print a one-time pairing link |
 | `opencode service` | Manage the background server (`start`, `restart`, `status`, `stop`, `get`, `set`, `unset`) |
 | `opencode reload` | Reload configuration |
@@ -812,22 +815,24 @@ Uninstalling keeps session data, configuration, and state.
 | `opencode upgrade` | Upgrade OpenCode |
 | `opencode uninstall` | Uninstall OpenCode, keeping session data, config, and state |
 
-### Global Flags
+### CLI Flags
+
+The [CLI reference](https://opencode.ai/docs/cli/commands/) covers individual commands. Use `opencode run --help` or `opencode mini --help` to check the flags for each mode.
 
 | Flag | Description |
 |---|---|
-| `-m, --model` | Model in `provider/model` format |
+| `-m, --model` | `run` or `mini` · select a `provider/model` |
 | `-c, --continue` | Continue the last session |
-| `-s, --session` | Session ID to continue |
-| `--fork` | Fork the session when continuing |
-| `--prompt` | Prompt to use |
-| `--agent` | Agent to use |
+| `-s, --session` | Continue a session or create one with this ID |
+| `--fork` | `run` or `mini` · fork before continuing |
+| `-p, --prompt` | Initial prompt for the TUI or `mini` |
+| `--agent` | `run` or `mini` · select an agent |
 | `--auto` | Auto-approve permissions that are not explicitly denied |
 | `--standalone` | Run a private server instead of the shared service |
 | `--server` | Connect to a specific server URL |
-| `--completions` | Print a shell completion script (`bash`, `zsh`, `fish`, `sh`) |
+| `--completions` | Print a shell completion script (`bash`, `zsh`, `fish`, `sh`, `powershell`, `pwsh`) |
 | `--log-level` | Minimum log level |
-| `--print-logs` | Print logs to stderr |
+| `--print-logs` | Print logs to stderr. Server logs require `--standalone` |
 | `-v, --version` | Print the version |
 | `-h, --help` | Show help |
 
@@ -937,5 +942,5 @@ MIT License. Free to use and modify.
 
 ---
 
-**Last updated: October 2026**
-**Based on**: OpenCode CLI (npm: `@opencode/cli`, v2.1.4)
+**Last updated: December 23, 2026**
+**Based on**: OpenCode CLI (npm: `@opencode/cli`, v2.6.7)
