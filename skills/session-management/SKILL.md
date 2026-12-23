@@ -28,7 +28,7 @@ opencode -c
 opencode -s <sessionID>
 
 # Fork before changing direction (keeps the original intact)
-opencode -c --fork
+opencode mini -c --fork
 opencode run -s <sessionID> --fork "try a different approach"
 
 # Export a session as JSON, redacting sensitive data
